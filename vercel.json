@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "create-react-app",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "routes": [
+    {
+      "src": "^(/api(?:/.*)?)$",
+      "dest": "https://farmmart.onrender.com$1"
+    },
+    {
+      "src": "^/(?:aboutus|store(?:/[^/]+)?|contactus|login|signup|dashboard)/?$",
+      "methods": ["GET", "HEAD"],
+      "dest": "/index.html"
+    }
+  ]
+}

@@ -6,22 +6,21 @@ The frontend implements the FarmMart patterns from [DESIGN.md](DESIGN.md) and us
 
 ## Run locally
 
-Use Node.js 22 and Python 3.11. Set up the Flask backend in [farm_mart_backend](farm_mart_backend/README.md), then start it on port 4000. The commands below use PowerShell from the frontend directory.
+Use Node.js 22.13 or later for the frontend. Follow the separate backend project's setup instructions and start Flask on port 4000. Run these commands from the frontend directory.
 
 ```powershell
 npm ci
-uv venv --python 3.11 farm_mart_backend/.venv
-uv pip install --python farm_mart_backend/.venv/Scripts/python.exe -r farm_mart_backend/requirements.txt
-& farm_mart_backend/.venv/Scripts/python.exe farm_mart_backend/server/app.py
+npm start
 ```
 
-In a second terminal, run `npm start` and open [localhost:3000](http://localhost:3000). React forwards API requests to Flask. To serve the built frontend and API together, run `npm run build` and open [127.0.0.1:4000](http://127.0.0.1:4000).
+Open [localhost:3000](http://localhost:3000). React forwards API requests to Flask.
 
 New farmers can register from the Farmer Dashboard. Existing Flask users can log in with their account and add a farm name before publishing. Farmers can remove their own listings from the dashboard when stock is unavailable.
 
-## Verify
+## Deploy to Vercel
 
-```powershell
-& farm_mart_backend/.venv/Scripts/python.exe -m unittest discover -s farm_mart_backend/server -p test_marketplace.py
-npm run build
-```
+1. Import this frontend repository into Vercel and leave **Root Directory** at the repository root. `vercel.json` selects Create React App and builds into `build/`.
+2. The API route points to the Flask deployment at `https://farmmart.onrender.com`. Update the destination in `vercel.json` if the backend moves.
+3. Deploy or redeploy the frontend. Open `/store` and refresh a listing detail page to check React routing. Check that `/api/listings` returns JSON and that a farmer can sign in and load the dashboard.
+
+Vercel forwards `/api` requests to Flask on the same browser origin as the frontend, so existing session requests and relative API URLs use the same paths as in local development.

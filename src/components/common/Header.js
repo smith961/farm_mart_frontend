@@ -1,127 +1,60 @@
-import { AppBar, Button, Toolbar, Container, Box } from '@mui/material';
-import { Link } from 'react-router-dom';
-import { IconButton, Menu, MenuItem, Typography, ButtonGroup } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import React from 'react';
 import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { Button, Drawer, IconButton, Stack } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import MenuIcon from '@mui/icons-material/Menu';
+import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
+import '../../styles/navigation.css';
 
-import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-
-const Header = () => {
-  const [anchorElNav, setAnchorElNav] = useState(null);
-
-  const handleOpenNavMenu = (event) => {
-    setAnchorElNav(event.currentTarget);
-  };
-
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
-  };
-
-  const MenuItemLink = ({ to, children }) => (
-    <MenuItem onClick={handleCloseNavMenu} component={Link} to={to}>
-      <Typography textAlign="center">{children}</Typography>
-    </MenuItem>
+export function Brand() {
+  return (
+    <Link className="fm-brand" to="/" aria-label="FarmMart home">
+      <span className="fm-brand-mark"><SpaOutlinedIcon aria-hidden="true" /></span>
+      <span>FarmMart</span>
+    </Link>
   );
+}
+
+const navigation = [
+  { to: '/store', label: 'Marketplace' },
+  { to: '/aboutus', label: 'How it works' },
+];
+
+export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <AppBar position='static'>
-      <Container maxWidth='lg'>
-        <Toolbar disableGutters>
-          {/* Logo Button */}
-          <Button component={Link} to='/' sx={{ display: { xs: 'none', md: 'flex' } }}>
-            <img src='images/logo.png' alt='' height={50} />
-          </Button>
-
-          {/* Mobile Menu Button */}
-          <Box sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
-            <IconButton
-              size="large"
-              aria-label="account of current user"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleOpenNavMenu}
-              color="inherit"
-            >
-              <MenuIcon />
-            </IconButton>
-            <Menu
-              id="menu-appbar"
-              anchorEl={anchorElNav}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'left',
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'left',
-              }}
-              open={Boolean(anchorElNav)}
-              onClose={handleCloseNavMenu}
-              sx={{
-                display: { xs: 'block', md: 'none' },
-              }}
-            >
-              {/* Use MenuItemLink for navigation items in the mobile menu */}
-              <MenuItemLink to='/store'>Store</MenuItemLink>
-              <MenuItemLink to='/aboutus'>About Us</MenuItemLink>
-              <MenuItemLink to='/contactus'>Contact Us</MenuItemLink>
-              <MenuItemLink to='/login'>Login</MenuItemLink>
-              <MenuItemLink to='/signup'>Register</MenuItemLink>
-              <MenuItemLink to='/cart'>View Cart</MenuItemLink>
-            </Menu>
-          </Box>
-          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
-            {/* Use Link for navigation items in the desktop Navbar */}
-            <Button
-              sx={{ my: 2, color: 'white', display: 'block' }}
-              component={Link}
-              to='/store'
-            >
-              Store
-            </Button>
-            <Button
-              sx={{ my: 2, color: 'white', display: 'block' }}
-              component={Link}
-              to='/aboutus'
-            >
-              About Us
-            </Button>
-            <Button
-              sx={{ my: 2, color: 'white', display: 'block' }}
-              component={Link}
-              to='/contactus'
-            >
-              Contact Us
-            </Button>
-          </Box>
-
-          {/* Auth and Cart Buttons */}
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, flexGrow: 0 }}>
-            <ButtonGroup color='secondary' variant="contained">
-              <Button component={Link} to='/login'>
-                Login
-              </Button>
-              <Button component={Link} to='/signup'>
-                Register
-              </Button>
-            </ButtonGroup>
-            <Button color='inherit' component={Link} to='/cart'>
-              <ShoppingCartOutlinedIcon />
-            </Button>
-          </Box>
-
-          <Button component={Link} to='/' sx={{
-            display: { xs: 'flex', md: 'none' },
-            flexGrow: 0
-          }}>
-            <img src='images/logo.png' alt='' height={50} />
-          </Button>
-        </Toolbar>
-      </Container>
-    </AppBar>
+    <header className="fm-header">
+      <a className="fm-skip" href="#main-content">Skip to main content</a>
+      <div className="fm-wrap fm-header-inner">
+        <Brand />
+        <nav className="fm-desktop-nav" aria-label="Main navigation">
+          {navigation.map(({ to, label }) => <NavLink key={to} to={to}>{label}</NavLink>)}
+        </nav>
+        <div className="fm-header-actions">
+          <Button component={Link} to="/login" variant="outlined" className="fm-nav-signin">Log in</Button>
+          <Button component={Link} to="/dashboard" variant="contained" className="fm-nav-sell">Start selling</Button>
+          <IconButton className="fm-mobile-menu" aria-label="Open navigation" aria-expanded={menuOpen}
+            aria-controls={menuOpen ? 'farm-mart-menu' : undefined} onClick={() => setMenuOpen(true)}>
+            <MenuIcon />
+          </IconButton>
+        </div>
+      </div>
+      <Drawer anchor="right" open={menuOpen} onClose={closeMenu} slotProps={{
+        paper: { sx: { width: 'min(340px, 88vw)', bgcolor: 'var(--fm-cool)' } },
+      }}>
+        <nav className="fm-drawer" id="farm-mart-menu" aria-label="Main navigation">
+          <IconButton aria-label="Close navigation" onClick={closeMenu} autoFocus sx={{ alignSelf: 'flex-end' }}>
+            <CloseIcon />
+          </IconButton>
+          {navigation.map(({ to, label }) => <NavLink key={to} to={to} onClick={closeMenu}>{label}</NavLink>)}
+          <Stack gap={1.5} sx={{ mt: 2 }}>
+            <Button component={Link} to="/login" variant="outlined" className="fm-nav-signin" onClick={closeMenu}>Log in</Button>
+            <Button component={Link} to="/dashboard" variant="contained" className="fm-nav-sell" onClick={closeMenu}>Start selling</Button>
+          </Stack>
+        </nav>
+      </Drawer>
+    </header>
   );
-};
-
-export default Header;
+}

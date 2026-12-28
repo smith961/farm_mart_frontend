@@ -1,152 +1,75 @@
-import React from 'react';
+import { Button } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { Button, Container, Typography, Box, Grid, MobileStepper } from '@mui/material';
-import { KeyboardArrowRight, KeyboardArrowLeft } from '@mui/icons-material';
-import SwipeableViews from 'react-swipeable-views';
-import { autoPlay } from 'react-swipeable-views-utils';
-import { LocalShipping, SupportAgent, Payment } from '@mui/icons-material';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import GrassIcon from '@mui/icons-material/Grass';
+import { animalCategories } from '../components/customer/animalCategories';
+import RecentListings from '../components/customer/RecentListings';
+import HeroCarousel from '../components/scene/HeroCarousel';
+import '../styles/home.css';
 
-const AutoPlaySwipeableViews = autoPlay(SwipeableViews);
-const images = [
-  {
-    label: 'Image 1',
-    imgPath:
-      'images/animal-hero.png',
-  },
-  {
-    label: 'Image 2',
-    imgPath:
-      'images/animal-hero.png',
-  },
-  {
-    label: 'Image 3',
-    imgPath:
-      'images/animal-hero.png',
-  },
-];
-const Home = () => {
-  const [activeStep, setActiveStep] = React.useState(0);
-  const handleNext = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  };
-
-  const handleBack = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep - 1);
-  };
-
-  const handleStepChange = (step) => {
-    setActiveStep(step);
-  };
-
+export default function Home() {
   return (
-    <Container>
-      <Box sx={{ width: '100%', flexGrow: 1 }}>
-        <AutoPlaySwipeableViews
-          axis={'x'}
-          index={activeStep}
-          onChangeIndex={handleStepChange}
-          enableMouseEvents
-        >
-          {images.map((step, index) => (
-            <div key={step.label}>
-              {Math.abs(activeStep - index) <= 2 ? (
-                <Box sx={{ backgroundImage: 'url(images/animal-hero.png)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'end', alignItems: 'end', height: '40vh', padding: '4%' }}
-                >
-                  <Typography variant='h3' align='right' color={'white'} gutterBottom>
-                    Connecting Farms to Homes
-                  </Typography>
-                  <Typography variant='h6' align='right' color={'white'} gutterBottom>
-                    Your Livestock Marketplace
-                  </Typography>
-                  <Box sx={{ display: 'flex', justifyContent: 'center' }} >
-                    <Button component={Link} to='/Store' variant='contained'>
-                      Shop Now
-                    </Button>
-                  </Box>
-
-                </Box>
-              ) : null}
+    <div className="fm-home">
+      <section className="fm-hero" aria-labelledby="home-heading">
+        <div className="fm-wrap fm-hero-layout">
+          <div className="fm-hero-copy">
+            <p className="fm-eyebrow">Direct from the farmer</p>
+            <h1 id="home-heading">Livestock and produce <em>from the farm.</em></h1>
+            <p className="fm-hero-description">Shop livestock and fresh produce at farmer-set prices. Contact the farmer directly to arrange a purchase.</p>
+            <div className="fm-action-row">
+              <Button component={Link} to="/store" variant="contained" size="large" endIcon={<ArrowForwardIcon />} className="fm-hero-browse">
+                Browse marketplace
+              </Button>
+              <Button component={Link} to="/dashboard" variant="outlined" size="large" className="fm-outline-on-dark">Start selling</Button>
             </div>
-          ))}
-        </AutoPlaySwipeableViews>
-        <MobileStepper
-          steps={3}
-          position="static"
-          activeStep={activeStep}
-          nextButton={
-            <Button
-              size="small"
-              onClick={handleNext}
-              disabled={activeStep === 2}
-            >
-              Next
-              <KeyboardArrowRight />
-            </Button>
-          }
-          backButton={
-            <Button size="small" onClick={handleBack} disabled={activeStep === 0}>
-              <KeyboardArrowLeft />
-              Back
-            </Button>
-          }
-        />
-      </Box>
-      <br />
-      <Box sx={{ display: 'flex', justifyContent: 'center', pl: '3rem', pr: '3rem' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }} >
-          <Payment sx={{ fontSize: '5rem' }} />
-          <Typography variant='h6' align='center' gutterBottom>
-            Safe Payment
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }} >
-          <LocalShipping sx={{ fontSize: '5rem' }} />
-          <Typography variant='h6' align='center' gutterBottom>
-            Free Delivery
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }} >
-          <SupportAgent sx={{ fontSize: '5rem' }} />
-          <Typography variant='h6' align='center' gutterBottom>
-            24/7 Support
-          </Typography>
-        </Box>
-      </Box>
-      <br />
-      <br />
-      <Box sx={{ display: 'flex', justifyContent: 'center' }} >
-        <Typography variant='h3' align='center' gutterBottom>
-          Shop by Category
-        </Typography>
-      </Box>
-      <br />
+          </div>
+        </div>
+        <HeroCarousel />
+      </section>
 
-      <Grid container spacing={3} marginBottom={3}>
-        <Grid item xs={6} md={3}>
-          <img width={'100%'} src='images/chicken.png' alt='Chicken' />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <img width={'100%'} src='images/cow.png' alt='Cow' />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <img width={'100%'} src='images/pig.png' alt='Pig' />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <img width={'100%'} src='images/snail.png' alt='Snail' />
-        </Grid>
-      </Grid>
-      <Box sx={{ backgroundImage: 'url(images/farmer-hero.png)', backgroundSize: 'cover', backgroundPosition: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '40vh' }} >
-        <Box sx={{ display: 'flex', justifyContent: 'center' }} >
-          <Button component={Link} to='/signup' variant='contained'>
-            Register as a Farmer
-          </Button>
-        </Box>
-        <Typography variant='h6' color={'white'} gutterBottom>
-          Your Path to Lucrative Farming
-        </Typography>
-      </Box>
-    </Container >
+      <RecentListings />
+
+      <section className="fm-categories" aria-labelledby="categories-heading">
+        <div className="fm-wrap">
+          <div className="fm-category-header">
+            <h2 id="categories-heading" className="fm-section-title">Browse categories</h2>
+            <Button component={Link} to="/store" endIcon={<ArrowForwardIcon />}>View all listings</Button>
+          </div>
+          <div className="fm-category-grid">
+            <Link className="fm-category" to="/store?kind=produce">
+              <span className="fm-category-produce" aria-hidden="true"><GrassIcon /></span>
+              <strong>Farm produce</strong>
+              <ArrowForwardIcon aria-hidden="true" />
+            </Link>
+            {animalCategories.map(({ id, label, image }) => (
+              <Link className="fm-category" to={'/store?category=' + id} key={id}>
+                <img src={image} alt="" width="84" height="84" loading="lazy" />
+                <strong>{label}</strong>
+                <ArrowForwardIcon aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="fm-farmer-callout" aria-labelledby="farmer-callout-heading">
+        <div className="fm-wrap fm-farmer-inner">
+          <div>
+            <h2 id="farmer-callout-heading" className="fm-section-title">Have livestock or produce to sell?</h2>
+            <p>Set your own price and let buyers contact you directly.</p>
+            <div className="fm-action-row">
+              <Button component={Link} to="/dashboard" size="large" variant="contained" className="fm-inverted-button">
+                Create a listing
+              </Button>
+              <Button component={Link} to="/aboutus" size="large" variant="outlined" className="fm-outline-on-dark">
+                How it works
+              </Button>
+            </div>
+          </div>
+          <img src="/images/farmer-hero.png" alt="A farmer working among crops" loading="lazy" />
+        </div>
+      </section>
+
+    </div>
   );
-};
-
-export default Home;
+}

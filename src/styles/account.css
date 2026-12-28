@@ -1,0 +1,45 @@
+.fm-account {
+  max-width: 1000px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--fm-white);
+  box-shadow: 0 5px 0 #d5dfcf, 0 18px 40px #142c2524;
+}
+
+.fm-account-photo {
+  display: flex;
+  flex-direction: column;
+  background: var(--fm-forest);
+  color: var(--fm-white);
+}
+
+.fm-account-photo img {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 200px;
+  max-height: 470px;
+  object-fit: cover;
+  object-position: 74% 50%;
+}
+
+.fm-account-photo p {
+  margin: 0;
+  padding: var(--fm-space-4);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.fm-account-form { padding: clamp(24px, 5vw, 64px); align-self: center; }
+.fm-account-form h1 { color: var(--fm-brand); font-weight: 600; }
+.fm-account-form a { font-weight: 600; color: var(--fm-accent); }
+
+@media (max-width: 767px) {
+  .fm-account { grid-template-columns: minmax(0, 1fr); }
+  .fm-account-photo img { height: 148px; min-height: 0; flex: initial; object-position: 74% 38%; }
+  .fm-account-photo p { padding: var(--fm-space-3) var(--fm-space-4); }
+}

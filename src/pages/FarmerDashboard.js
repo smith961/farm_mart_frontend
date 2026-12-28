@@ -1,146 +1,197 @@
-import React from 'react';
-import PropTypes from 'prop-types';
-import { Tabs, Tab, Typography, Box, Fab, TextField, Container, Button, Modal, Paper, InputAdornment } from '@mui/material';
-import FarmerOverview from '../components/farmer/Overview';
-import FarmerAnimals from '../components/farmer/Animals';
-import FarmerCustomers from '../components/farmer/Customers';
-import FarmerOrders from '../components/farmer/Orders';
-import { Add } from '@mui/icons-material';
+import { useEffect, useState } from 'react';
+import {
+  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
+  DialogTitle, Paper, Stack, TextField, Typography,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import { Link, useNavigate } from 'react-router-dom';
+import ListingForm from '../components/farmer/ListingForm';
+import ListingCards from '../components/customer/ListingCards';
+import api, { errorMessage } from '../services/api';
 
-function CustomTabPanel(props) {
-    const { children, value, index, ...other } = props;
+export default function FarmerDashboard() {
+  const navigate = useNavigate();
+  const [farmer, setFarmer] = useState(undefined);
+  const [signedIn, setSignedIn] = useState(false);
+  const [listings, setListings] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [editor, setEditor] = useState(null);
+  const [removeListing, setRemoveListing] = useState(null);
+  const [removing, setRemoving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [creatingFarm, setCreatingFarm] = useState(false);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+
+    async function loadDashboard() {
+      try {
+        const session = await api.get('/session', options);
+        if (session.data.farmer) {
+          const response = await api.get('/my-listings', options);
+          if (controller.signal.aborted) return;
+          setListings(response.data);
+        }
+        if (!controller.signal.aborted) {
+          setSignedIn(session.data.signedIn);
+          setFarmer(session.data.farmer);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setLoadError(errorMessage(error, 'The dashboard could not be loaded.'));
+        }
+      }
+    }
+
+    loadDashboard();
+    return () => controller.abort();
+  }, [retry]);
+
+  async function saveListing(values) {
+    const editing = editor.listing;
+    const { data } = editing
+      ? await api.patch('/listings/' + editing.id, values, { timeout: 120000 })
+      : await api.post('/listings', values, { timeout: 120000 });
+    setListings((current) => editing ? current.map((listing) => listing.id === data.id ? data : listing) : [data, ...current]);
+    setActionError('');
+    setNotice(editing ? 'Your listing was updated.' : 'Your listing is live in the Store.');
+  }
+
+  async function confirmRemoval() {
+    setRemoving(true);
+    setNotice('');
+    setActionError('');
+    try {
+      await api.delete('/listings/' + removeListing.id);
+      setListings((current) => current.filter(({ id }) => id !== removeListing.id));
+      setNotice('The listing was removed from the Store.');
+    } catch (error) {
+      setActionError(errorMessage(error, 'The listing could not be removed.'));
+    } finally {
+      setRemoving(false);
+      setRemoveListing(null);
+    }
+  }
+
+  async function signOut() {
+    setSigningOut(true);
+    setActionError('');
+    try {
+      await api.delete('/session');
+      navigate('/store');
+    } catch (error) {
+      setActionError(errorMessage(error, 'You could not be signed out. Try again.'));
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  async function createFarm(event) {
+    event.preventDefault();
+    setCreatingFarm(true);
+    setActionError('');
+    const farmName = new FormData(event.currentTarget).get('farmName');
+    try {
+      const { data } = await api.put('/farmers/me', { farmName });
+      setListings([]);
+      setFarmer(data.farmer);
+    } catch (error) {
+      setActionError(errorMessage(error, 'The farm profile could not be saved. Try again.'));
+    } finally {
+      setCreatingFarm(false);
+    }
+  }
+
+  if (loadError) {
+    return <div className="fm-wrap fm-page"><Alert severity="error" action={<Button color="inherit" onClick={() => {
+      setLoadError('');
+      setRetry((current) => current + 1);
+    }}>Retry</Button>}>{loadError}</Alert></div>;
+  }
+
+  if (farmer === undefined) return (
+    <div className="fm-wrap fm-page"><CircularProgress aria-label="Loading farmer dashboard" /></div>
+  );
+
+  if (!farmer && signedIn) {
     return (
-        <div
-            role="tabpanel"
-            hidden={value !== index}
-            id={`simple-tabpanel-${index}`}
-            aria-labelledby={`simple-tab-${index}`}
-            {...other}
-        >
-            {value === index && (
-                <Box sx={{ p: 3 }}>
-                    <Typography>{children}</Typography>
-                </Box>
-            )}
-        </div>
+      <div className="fm-wrap fm-page"><Stack component={Paper} variant="outlined" spacing={2} sx={{ maxWidth: 510, p: { xs: 2.5, sm: 4 }, mx: 'auto' }}>
+        <Typography component="h1" variant="h3" fontSize={{ xs: '2.2rem', sm: '3rem' }}>Set up your farm profile</Typography>
+        <Typography>Your farm name appears on your listings.</Typography>
+        {actionError && <Alert severity="error">{actionError}</Alert>}
+        <Stack component="form" onSubmit={createFarm} spacing={2} alignItems="flex-start">
+          <TextField fullWidth name="farmName" label="Farm name" autoComplete="organization" required
+            slotProps={{ htmlInput: { maxLength: 100 } }} />
+          <Button type="submit" variant="contained" disabled={creatingFarm}>Save farm profile</Button>
+        </Stack>
+        <Button onClick={signOut} disabled={signingOut} sx={{ alignSelf: 'flex-start' }}>Sign out</Button>
+      </Stack></div>
     );
-}
+  }
 
-CustomTabPanel.propTypes = {
-    children: PropTypes.node,
-    index: PropTypes.number.isRequired,
-    value: PropTypes.number.isRequired,
-};
-
-function a11yProps(index) {
-    return {
-        id: `simple-tab-${index}`,
-        'aria-controls': `simple-tabpanel-${index}`,
-    };
-}
-const FarmerDashboard = () => {
-    const [value, setValue] = React.useState(0);
-
-    const handleChange = (event, newValue) => {
-        setValue(newValue);
-    };
-
-    const [open, setOpen] = React.useState(false);
-
-    const handleOpen = () => {
-        setOpen(true);
-    };
-
-    const handleClose = () => {
-        setOpen(false);
-    };
-
-    async function handleAddAnimal() {
-        handleClose();
-    };
-
-
+  if (!farmer) {
     return (
-        <Box sx={{ width: '100%' }}>
-            <Typography variant='h2' align='center' gutterBottom>
-                Farmer Dashboard
-            </Typography>
-            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                <Tabs value={value} onChange={handleChange} aria-label="basic tabs example" centered>
-                    <Tab label="Overview" {...a11yProps(0)} />
-                    <Tab label="Livestock" {...a11yProps(1)} />
-                    <Tab label="Customers" {...a11yProps(2)} />
-                    <Tab label="Orders" {...a11yProps(3)} />
-                </Tabs>
-            </Box>
-            <CustomTabPanel value={value} index={0}>
-                <FarmerOverview />
-            </CustomTabPanel>
-            <CustomTabPanel value={value} index={1}>
-                <FarmerAnimals />
-                <Modal
-                    open={open}
-                    onClose={handleClose}
-                >
-                    <Paper sx={{
-                        position: 'absolute',
-                        width: 400,
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        padding: 2
-                    }}>
-                        <Typography variant={"h6"} sx={{ padding: 2 }} textAlign={"center"}>
-                            Add New Animal
-                        </Typography>
-                        <TextField
-                            fullWidth
-                            label="Name"
-                            sx={{ marginBottom: 2 }}
-                        />
-                        <TextField
-                            fullWidth
-                            label="Description"
-                            sx={{ marginBottom: 2 }}
-                            multiline
-                            rows={3}
-                        />
-                        <TextField
-                            fullWidth
-                            label="Unit Price"
-                            sx={{ marginBottom: 2 }}
-                            type='number'
-                            InputProps={{
-                                startAdornment: <InputAdornment position="start">$</InputAdornment>,
-                            }}
-                        />
-                        <TextField
-                            fullWidth
-                            label="Quantity Available"
-                            sx={{ marginBottom: 2 }}
-                            type='number'
-                        />
-                        <Container sx={{ display: "flex", justifyContent: "center" }}>
-                            <Button variant="contained" color="primary" onClick={handleAddAnimal}>
-                                Save to Farm
-                            </Button>
-                        </Container>
-                    </Paper>
-                </Modal>
-                <Fab color="primary" variant={"extended"} onClick={handleOpen} sx={{ position: "fixed", bottom: 15, right: 15 }}>
-                    <Add sx={{ mr: 1 }} />
-                    Add Animal
-                </Fab>
-            </CustomTabPanel>
-            <CustomTabPanel value={value} index={2}>
-                <FarmerCustomers />
-            </CustomTabPanel>
-            <CustomTabPanel value={value} index={3}>
-                <FarmerOrders />
-            </CustomTabPanel>
+      <div className="fm-wrap fm-page">
+        <section className="fm-store-banner" aria-labelledby="farmer-heading">
+          <div>
+            <p className="fm-eyebrow">For farmers</p>
+            <h1 id="farmer-heading" className="fm-heading">Sell directly from your farm</h1>
+            <p>Sign in to list livestock or produce, set your prices, and manage your listings.</p>
+          </div>
+          <Button component={Link} to="/signup" variant="contained" className="fm-inverted-button">Register as a farmer</Button>
+        </section>
+        <Stack component={Paper} variant="outlined" spacing={1} alignItems="start"
+          sx={{ maxWidth: 480, mt: 3, p: 3 }}>
+          <Typography component="h2" variant="h5">Already have a farmer account?</Typography>
+          <Button component={Link} to="/login" variant="outlined">Farmer login</Button>
+        </Stack>
+      </div>
+    );
+  }
+
+  return (
+    <Stack className="fm-wrap fm-page" spacing={3}>
+      <Stack component={Paper} variant="outlined" direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'start', sm: 'center' }} justifyContent="space-between" spacing={2}
+        sx={{ p: { xs: 2.5, sm: 4 }, bgcolor: 'var(--fm-mint)' }}>
+        <Box sx={{ overflowWrap: 'anywhere' }}>
+          <p className="fm-eyebrow">Farmer dashboard</p>
+          <h1 className="fm-heading" style={{ marginTop: 9 }}>{farmer.farmName}</h1>
         </Box>
-    );
+        <Button onClick={signOut} disabled={signingOut} sx={{ flexShrink: 0 }}>Sign out</Button>
+      </Stack>
+      {actionError && <Alert severity="error">{actionError}</Alert>}
+      {notice && <Alert severity="success" action={<Button color="inherit" component={Link} to="/store">View Store</Button>}>{notice}</Alert>}
+      <Stack component="section" aria-labelledby="farmer-listings-heading" spacing={2}>
+        <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
+          <h2 id="farmer-listings-heading" className="fm-section-title">Your listings</h2>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditor({ listing: null })}>Create listing</Button>
+        </Stack>
+        {listings.length > 0 ? (
+          <ListingCards listings={listings} onEdit={(listing) => setEditor({ listing })}
+            onRemove={setRemoveListing} removingId={removing ? removeListing?.id : undefined} />
+        ) : (
+          <div className="fm-empty-state">
+            <Typography component="h3" variant="h5">You haven’t published any listings yet</Typography>
+            <Typography color="text.secondary">Create a listing with your price and contact details to appear in the Store.</Typography>
+          </div>
+        )}
+      </Stack>
+      {editor && <ListingForm listing={editor.listing} farmName={farmer.farmName}
+        onClose={() => setEditor(null)} onSave={saveListing} />}
+      <Dialog open={Boolean(removeListing)} onClose={() => !removing && setRemoveListing(null)}
+        aria-labelledby="remove-listing-title">
+        <DialogTitle id="remove-listing-title">Remove listing?</DialogTitle>
+        <DialogContent>Buyers will no longer see this listing in the Store.</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRemoveListing(null)} disabled={removing}>Cancel</Button>
+          <Button onClick={confirmRemoval} color="error" disabled={removing}>Remove listing</Button>
+        </DialogActions>
+      </Dialog>
+    </Stack>
+  );
 }
-
-export default FarmerDashboard;

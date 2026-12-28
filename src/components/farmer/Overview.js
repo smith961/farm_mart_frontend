@@ -1,5 +1,5 @@
 import React from "react";
-import { Container, Typography, Paper, Grid, List, ListItem, ListItemIcon, ListItemText } from "@mui/material";
+import { Container, Typography, Paper, GridLegacy as Grid, List, ListItem, ListItemIcon, ListItemText } from "@mui/material";
 import { BarChart, PieChart } from "@mui/x-charts";
 import { AutorenewTwoTone, DoneAllTwoTone, LocalShippingTwoTone, PendingActionsTwoTone } from "@mui/icons-material";
 
@@ -113,7 +113,7 @@ const Overview = () => {
                             ]}
                             series={[
                                 {
-                                    data: ['25', '15', '20', '70', '32', '41', '5', '31', '12', '15', '20', '70'],
+                                    data: [25, 15, 20, 70, 32, 41, 5, 31, 12, 15, 20, 70],
                                 },
                             ]}
                             height={300}

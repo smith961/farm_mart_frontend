@@ -10,7 +10,7 @@
       "dest": "https://farmmart.onrender.com$1"
     },
     {
-      "src": "^/(?:aboutus|store(?:/[^/]+)?|contactus|login|signup|dashboard)/?$",
+      "src": "^/(?:aboutus|store(?:/[^/]+)?|farms/[0-9]+|contactus|login|signup|dashboard|admin)/?$",
       "methods": ["GET", "HEAD"],
       "dest": "/index.html"
     }

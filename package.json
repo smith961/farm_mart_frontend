@@ -32,8 +32,8 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "server": "python farm_mart_backend/server/app.py",
-    "test:server": "python -m unittest discover -s farm_mart_backend/server -p test_marketplace.py",
+    "server": "python ../farm_mart_backend/server/app.py",
+    "test:server": "cd ../farm_mart_backend/server && python -m unittest test_marketplace",
     "build": "react-scripts build",
     "test": "react-scripts test --env=jsdom",
     "eject": "react-scripts eject"

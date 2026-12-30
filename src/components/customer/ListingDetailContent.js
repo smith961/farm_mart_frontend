@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Chip, Stack, Typography } from '@mui/material';
+import { Chip, Link, Stack, Typography } from '@mui/material';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
+import { Link as RouterLink } from 'react-router-dom';
 import { ListingContact, ListingPhoto, ListingPrice } from './ListingDisplay';
 import { availableQuantity } from './listingKinds';
 
@@ -29,7 +30,11 @@ export default function ListingDetailContent({ listing, preview = false }) {
         <Chip label={listing.species} size="small" sx={{ bgcolor: 'var(--fm-mint)', color: 'primary.dark' }} />
         <Typography component={preview ? 'h3' : 'h1'} className="fm-listing-detail-title">{listing.name}</Typography>
         <div>
-          <Typography fontWeight={600}>{listing.farmName}</Typography>
+          {!preview && listing.farmId ? (
+            <Link component={RouterLink} to={'/farms/' + listing.farmId} fontWeight={600}>{listing.farmName}</Link>
+          ) : (
+            <Typography fontWeight={600}>{listing.farmName}</Typography>
+          )}
           <Stack direction="row" spacing={0.5} alignItems="center" color="text.secondary">
             <PlaceOutlinedIcon sx={{ fontSize: 17 }} />
             <Typography variant="body2">{listing.location}</Typography>

@@ -121,7 +121,7 @@ export default function FarmerDashboard() {
     return (
       <div className="fm-wrap fm-page"><Stack component={Paper} variant="outlined" spacing={2} sx={{ maxWidth: 510, p: { xs: 2.5, sm: 4 }, mx: 'auto' }}>
         <Typography component="h1" variant="h3" fontSize={{ xs: '2.2rem', sm: '3rem' }}>Set up your farm profile</Typography>
-        <Typography>Your farm name appears on your listings.</Typography>
+        <Typography>Buyers will see your farm name on your public profile and listings.</Typography>
         {actionError && <Alert severity="error">{actionError}</Alert>}
         <Stack component="form" onSubmit={createFarm} spacing={2} alignItems="flex-start">
           <TextField fullWidth name="farmName" label="Farm name" autoComplete="organization" required
@@ -162,7 +162,10 @@ export default function FarmerDashboard() {
           <p className="fm-eyebrow">Farmer dashboard</p>
           <h1 className="fm-heading" style={{ marginTop: 9 }}>{farmer.farmName}</h1>
         </Box>
-        <Button onClick={signOut} disabled={signingOut} sx={{ flexShrink: 0 }}>Sign out</Button>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          <Button component={Link} to={'/farms/' + farmer.id} variant="outlined">View public profile</Button>
+          <Button onClick={signOut} disabled={signingOut}>Sign out</Button>
+        </Stack>
       </Stack>
       {actionError && <Alert severity="error">{actionError}</Alert>}
       {notice && <Alert severity="success" action={<Button color="inherit" component={Link} to="/store">View Store</Button>}>{notice}</Alert>}
